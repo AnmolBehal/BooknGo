@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Search, ArrowLeft } from 'lucide-react';
+import { Search, ArrowLeft, Plane, TrainFront, Bus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Flights from './Flights';
@@ -13,13 +13,13 @@ const Travel = () => {
   const [searchTerm, setSearchTerm] = useState('');
 
   const tabs = [
-    { id: 'flights', label: 'Flights', icon: '✈️' },
-    { id: 'trains', label: 'Trains', icon: '🚂' },
-    { id: 'buses', label: 'Buses', icon: '🚌' }
+    { id: 'flights', label: 'Flights', icon: <Plane className="w-5 h-5" /> },
+    { id: 'trains', label: 'Trains', icon: <TrainFront className="w-5 h-5" /> },
+    { id: 'buses', label: 'Buses', icon: <Bus className="w-5 h-5" /> }
   ];
 
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100 overflow-hidden">
+    <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100 overflow-hidden transition-colors duration-300">
       <Navbar />
 
       {/* Dynamic Header based on active tab */}
@@ -37,7 +37,7 @@ const Travel = () => {
         <div className="relative max-w-6xl mx-auto px-4 text-center">
           <button
             onClick={() => navigate('/')}
-            className="absolute left-6 top-0 bg-white/10 hover:bg-white/20 text-white p-2.5 rounded-full border border-white/20 backdrop-blur-md transition-all flex items-center justify-center group shadow-xl hover:shadow-2xl z-20"
+            className="absolute left-6 top-0 bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/20 text-slate-900 dark:text-white p-2.5 rounded-full border border-gray-200 dark:border-white/20 backdrop-blur-md transition-all flex items-center justify-center group shadow-xl hover:shadow-2xl z-20"
             title="Back to Home"
           >
             <ArrowLeft className="w-6 h-6 group-hover:-translate-x-1 transition-transform" />
@@ -48,17 +48,17 @@ const Travel = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="text-5xl md:text-6xl font-black text-white mb-8"
+            className="text-5xl md:text-6xl font-black text-slate-900 dark:text-white mb-8 flex items-center justify-center gap-4"
           >
-            {activeTab === 'flights' && "✈️ Book Flights"}
-            {activeTab === 'trains' && "🚂 Book Trains"}
-            {activeTab === 'buses' && "🚌 Book Buses"}
+            {activeTab === 'flights' && <><Plane className="w-12 h-12" /> Book Flights</>}
+            {activeTab === 'trains' && <><TrainFront className="w-12 h-12" /> Book Trains</>}
+            {activeTab === 'buses' && <><Bus className="w-12 h-12" /> Book Buses</>}
           </motion.h1>
 
           {/* Tab Selector */}
           <div className="flex flex-col items-center justify-center gap-6 max-w-4xl mx-auto mt-8">
             {/* Tabs Navbar */}
-            <div className="flex bg-slate-800/50 backdrop-blur-md p-1.5 rounded-full border border-white/10 shadow-2xl">
+            <div className="flex bg-gray-100/80 dark:bg-slate-800/50 backdrop-blur-md p-1.5 rounded-full border border-gray-200 dark:border-white/10 shadow-xl">
               {tabs.map((tab) => {
                 const isActive = activeTab === tab.id;
                 return (
@@ -66,13 +66,13 @@ const Travel = () => {
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
                     className={`relative py-3 px-8 rounded-full text-lg font-bold transition-colors ${
-                      isActive ? 'text-slate-900' : 'text-slate-400 hover:text-white'
+                      isActive ? 'text-white dark:text-slate-900' : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                     }`}
                   >
                     {isActive && (
                       <motion.div
                         layoutId="travel-tab-indicator"
-                        className="absolute inset-0 bg-white rounded-full shadow-md"
+                        className="absolute inset-0 bg-slate-900 dark:bg-white rounded-full shadow-md"
                         initial={false}
                         transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                         style={{ zIndex: 0 }}
@@ -88,13 +88,13 @@ const Travel = () => {
 
             {/* Search Bar - Now below tabs */}
             <div className="relative w-full max-w-md group">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-white transition-colors" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-slate-900 dark:group-focus-within:text-white transition-colors" />
               <input
                 type="text"
                 placeholder={`Search for ${activeTab === 'flights' ? 'flight names or routes' : activeTab === 'trains' ? 'train names or stations' : 'bus operators or cities'}...`}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-slate-800/40 backdrop-blur-md border border-white/10 text-white pl-12 pr-4 py-4 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-all placeholder:text-slate-500 shadow-xl"
+                className="w-full bg-white/80 dark:bg-slate-800/40 backdrop-blur-md border border-gray-200 dark:border-white/10 text-slate-900 dark:text-white pl-12 pr-4 py-4 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-all placeholder:text-slate-500 shadow-xl"
               />
             </div>
           </div>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, LayoutDashboard, ClipboardList, Users, Ticket, CheckCircle, BarChart, TrendingUp, Clock, IndianRupee } from 'lucide-react';
 import { toast } from 'react-toastify';
 import api from '../services/api';
 
@@ -29,7 +29,7 @@ const AdminDashboard = () => {
     if (loading) {
         return (
             <div className="min-h-screen bg-slate-900 flex items-center justify-center">
-                <p className="text-white text-xl">⏳ Loading...</p>
+                <p className="text-white text-xl flex items-center justify-center gap-2"><Clock className="w-5 h-5 animate-spin" /> Loading...</p>
             </div>
         );
     }
@@ -56,25 +56,25 @@ const AdminDashboard = () => {
                     onClick={() => navigate('/admin')}
                     className="px-4 py-2 bg-blue-600 text-white rounded font-semibold"
                 >
-                    📊 Dashboard
+                    <LayoutDashboard className="w-4 h-4 inline mr-2" /> Dashboard
                 </button>
                 <button
                     onClick={() => navigate('/admin/bookings')}
                     className="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded font-semibold"
                 >
-                    📋 Bookings
+                    <ClipboardList className="w-4 h-4 inline mr-2" /> Bookings
                 </button>
                 <button
                     onClick={() => navigate('/admin/users')}
                     className="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded font-semibold"
                 >
-                    👥 Users
+                    <Users className="w-4 h-4 inline mr-2" /> Users
                 </button>
                 <button
                     onClick={() => navigate('/admin/services')}
                     className="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded font-semibold"
                 >
-                    🎫 Services
+                    <Ticket className="w-4 h-4 inline mr-2" /> Services
                 </button>
             </div>
 
@@ -89,7 +89,7 @@ const AdminDashboard = () => {
                                 <p className="text-slate-400 text-sm">Total Bookings</p>
                                 <p className="text-4xl font-bold text-white">{stats?.totalBookings || 0}</p>
                             </div>
-                            <span className="text-5xl">📋</span>
+                            <ClipboardList className="w-12 h-12 text-blue-400" />
                         </div>
                     </div>
 
@@ -100,7 +100,7 @@ const AdminDashboard = () => {
                                 <p className="text-slate-400 text-sm">Total Users</p>
                                 <p className="text-4xl font-bold text-white">{stats?.totalUsers || 0}</p>
                             </div>
-                            <span className="text-5xl">👥</span>
+                            <Users className="w-12 h-12 text-green-400" />
                         </div>
                     </div>
 
@@ -111,7 +111,7 @@ const AdminDashboard = () => {
                                 <p className="text-slate-400 text-sm">Total Revenue</p>
                                 <p className="text-4xl font-bold text-green-400">₹{stats?.totalRevenue?.toLocaleString() || 0}</p>
                             </div>
-                            <span className="text-5xl">💰</span>
+                            <IndianRupee className="w-12 h-12 text-yellow-400" />
                         </div>
                     </div>
 
@@ -124,7 +124,7 @@ const AdminDashboard = () => {
                                     {stats?.bookingsByStatus?.find(s => s._id === 'confirmed')?.count || 0}
                                 </p>
                             </div>
-                            <span className="text-5xl">✅</span>
+                            <CheckCircle className="w-12 h-12 text-emerald-400" />
                         </div>
                     </div>
                 </div>
@@ -133,7 +133,7 @@ const AdminDashboard = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
                     {/* Bookings by Type */}
                     <div className="bg-slate-800 rounded-lg p-6 border border-slate-700">
-                        <h3 className="text-xl font-bold text-white mb-6">📊 Bookings by Type</h3>
+                        <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2"><BarChart className="w-5 h-5" /> Bookings by Type</h3>
                         <div className="space-y-3">
                             {stats?.bookingsByType?.map((item) => (
                                 <div key={item._id} className="flex items-center justify-between">
@@ -156,7 +156,7 @@ const AdminDashboard = () => {
 
                     {/* Bookings by Status */}
                     <div className="bg-slate-800 rounded-lg p-6 border border-slate-700">
-                        <h3 className="text-xl font-bold text-white mb-6">📈 Bookings by Status</h3>
+                        <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2"><TrendingUp className="w-5 h-5" /> Bookings by Status</h3>
                         <div className="space-y-3">
                             {stats?.bookingsByStatus?.map((item) => (
                                 <div key={item._id} className="flex items-center justify-between">
@@ -185,7 +185,7 @@ const AdminDashboard = () => {
 
                 {/* Recent Bookings */}
                 <div className="bg-slate-800 rounded-lg p-6 border border-slate-700">
-                    <h3 className="text-xl font-bold text-white mb-6">🕐 Recent Bookings</h3>
+                    <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2"><Clock className="w-5 h-5" /> Recent Bookings</h3>
                     <div className="overflow-x-auto">
                         <table className="w-full">
                             <thead>

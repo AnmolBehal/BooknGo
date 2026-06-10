@@ -11,25 +11,36 @@ const razorpay = new Razorpay({
 // Create Order
 exports.createOrder = async (req, res) => {
     try {
-        const { amount, bookingId, description } = req.body;
+        const { amount, bookingId, bookingIds, description } = req.body;
         const userId = req.user._id;
 
-        // Verify booking exists
-        const booking = await Booking.findById(bookingId);
-        if (!booking) {
-            return res.status(404).json({ success: false, message: 'Booking not found' });
+        // Verify bookings exist
+        let ids = bookingIds || (bookingId ? [bookingId] : []);
+        ids = [...new Set(ids)]; // Ensure unique
+        if (ids.length === 0) {
+            return res.status(400).json({ success: false, message: 'No bookings provided' });
         }
 
-        if (booking.userId.toString() !== userId.toString()) {
-            return res.status(403).json({ success: false, message: 'Unauthorized' });
+        const bookings = await Booking.find({ _id: { $in: ids } });
+        if (bookings.length !== ids.length) {
+            const foundIds = bookings.map(b => b._id.toString());
+            const missingIds = ids.filter(id => !foundIds.includes(id?.toString()));
+            console.log('Payment mismatch:', { ids, foundCount: bookings.length, missingIds });
+            return res.status(404).json({ success: false, message: `One or more bookings not found in database: ${missingIds.join(', ')}` });
+        }
+
+        for (const booking of bookings) {
+            if (booking.userId.toString() !== userId.toString()) {
+                return res.status(403).json({ success: false, message: 'Unauthorized access to a booking' });
+            }
         }
 
         // Create order
         const options = {
             amount: Math.round(amount * 100), // Amount in paise
             currency: 'INR',
-            receipt: `booking_${bookingId}`,
-            description: description || `Payment for ${booking.bookingType} booking`
+            receipt: `rcpt_${Date.now()}_${userId.toString().substring(0, 10)}`,
+            description: description || `Payment for bookings`
         };
 
         const order = await razorpay.orders.create(options);
@@ -42,14 +53,15 @@ exports.createOrder = async (req, res) => {
         });
     } catch (error) {
         console.error('Payment error:', error);
-        res.status(500).json({ success: false, message: error.message });
+        const errorMessage = error.error?.description || error.message || 'An unknown error occurred with Razorpay';
+        res.status(500).json({ success: false, message: errorMessage });
     }
 };
 
 // Verify Payment
 exports.verifyPayment = async (req, res) => {
     try {
-        const { orderId, paymentId, signature, bookingId } = req.body;
+        const { orderId, paymentId, signature, bookingId, bookingIds } = req.body;
         const userId = req.user._id;
 
         // Verify signature
@@ -61,25 +73,29 @@ exports.verifyPayment = async (req, res) => {
             return res.status(400).json({ success: false, message: 'Invalid signature' });
         }
 
-        // Update booking status
-        const booking = await Booking.findById(bookingId);
-        if (!booking) {
-            return res.status(404).json({ success: false, message: 'Booking not found' });
+        // Update bookings status
+        let ids = bookingIds || (bookingId ? [bookingId] : []);
+        ids = [...new Set(ids)]; // Ensure unique
+        const bookings = await Booking.find({ _id: { $in: ids } });
+        
+        if (bookings.length !== ids.length) {
+            return res.status(404).json({ success: false, message: 'One or more bookings not found during verification' });
         }
 
-        if (booking.userId.toString() !== userId.toString()) {
-            return res.status(403).json({ success: false, message: 'Unauthorized' });
+        for (const booking of bookings) {
+            if (booking.userId.toString() !== userId.toString()) {
+                return res.status(403).json({ success: false, message: 'Unauthorized access to a booking' });
+            }
+            booking.paymentStatus = 'completed';
+            booking.paymentId = paymentId;
+            booking.bookingStatus = 'confirmed';
+            await booking.save();
         }
-
-        booking.paymentStatus = 'completed';
-        booking.paymentId = paymentId;
-        booking.bookingStatus = 'confirmed';
-        await booking.save();
 
         res.status(200).json({
             success: true,
-            message: 'Payment verified and booking confirmed',
-            booking
+            message: 'Payment verified and bookings confirmed',
+            bookings
         });
     } catch (error) {
         console.error('Verification error:', error);

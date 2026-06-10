@@ -52,8 +52,8 @@ const Register = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-600 to-blue-700 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 relative">
+    <div className="min-h-screen bg-gradient-to-br from-purple-600 to-blue-700 flex items-center justify-center p-4 transition-colors duration-300">
+      <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full max-w-md p-8 relative border border-transparent dark:border-white/10">
         <button
           onClick={() => navigate('/')}
           className="absolute -left-12 top-0 bg-white/20 hover:bg-white/30 text-white p-2 rounded-full border border-white/20 backdrop-blur-sm transition-all hidden md:flex items-center justify-center group shadow-lg"
@@ -62,8 +62,8 @@ const Register = () => {
           <ArrowLeft className="w-6 h-6 group-hover:-translate-x-1 transition-transform" />
         </button>
         <div className="mb-8 text-center">
-          <h1 className="text-4xl font-bold text-gray-800 mb-2">Create Account</h1>
-          <p className="text-gray-600">Join our booking platform</p>
+          <h1 className="text-4xl font-bold text-gray-800 dark:text-white mb-2">Create Account</h1>
+          <p className="text-gray-600 dark:text-slate-400">Join our booking platform</p>
         </div>
 
         {error && (
@@ -81,7 +81,7 @@ const Register = () => {
               value={formData.firstName}
               onChange={handleChange}
               required
-              className="px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-purple-500"
+              className="px-4 py-3 border-2 border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-gray-900 dark:text-white rounded-lg focus:outline-none focus:border-purple-500 transition-colors"
             />
             <input
               type="text"
@@ -90,7 +90,7 @@ const Register = () => {
               value={formData.lastName}
               onChange={handleChange}
               required
-              className="px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-purple-500"
+              className="px-4 py-3 border-2 border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-gray-900 dark:text-white rounded-lg focus:outline-none focus:border-purple-500 transition-colors"
             />
           </div>
 
@@ -101,7 +101,7 @@ const Register = () => {
             value={formData.email}
             onChange={handleChange}
             required
-            className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-purple-500"
+            className="w-full px-4 py-3 border-2 border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-gray-900 dark:text-white rounded-lg focus:outline-none focus:border-purple-500 transition-colors"
           />
 
           <input
@@ -112,7 +112,7 @@ const Register = () => {
             onChange={handleChange}
             required
             maxLength="10"
-            className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-purple-500"
+            className="w-full px-4 py-3 border-2 border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-gray-900 dark:text-white rounded-lg focus:outline-none focus:border-purple-500 transition-colors"
           />
 
           <input
@@ -122,7 +122,7 @@ const Register = () => {
             value={formData.password}
             onChange={handleChange}
             required
-            className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-purple-500"
+            className="w-full px-4 py-3 border-2 border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-gray-900 dark:text-white rounded-lg focus:outline-none focus:border-purple-500 transition-colors"
           />
 
           <input
@@ -132,7 +132,7 @@ const Register = () => {
             value={formData.confirmPassword}
             onChange={handleChange}
             required
-            className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-purple-500"
+            className="w-full px-4 py-3 border-2 border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-gray-900 dark:text-white rounded-lg focus:outline-none focus:border-purple-500 transition-colors"
           />
 
           <button
@@ -144,9 +144,9 @@ const Register = () => {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-gray-600">
+        <p className="mt-6 text-center text-gray-600 dark:text-slate-400">
           Already have an account?{' '}
-          <Link to="/login" className="text-purple-600 font-semibold">
+          <Link to="/login" className="text-purple-600 dark:text-purple-400 font-semibold hover:underline">
             Login here
           </Link>
         </p>

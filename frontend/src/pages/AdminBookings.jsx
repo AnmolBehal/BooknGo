@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Search } from 'lucide-react';
+import { ArrowLeft, Search, Clock } from 'lucide-react';
 import api from '../services/api';
 import { toast } from 'react-toastify';
 
@@ -52,10 +52,10 @@ const AdminBookings = () => {
 
         try {
             await api.delete(`/admin/bookings/${bookingId}/cancel`);
-            toast.success('✅ Booking cancelled');
+            toast.success('Booking cancelled');
             fetchBookings();
         } catch (error) {
-            toast.error(`❌ ${error.response?.data?.message || 'Failed to cancel'}`);
+            toast.error(error.response?.data?.message || 'Failed to cancel');
         }
     };
 
@@ -98,10 +98,10 @@ const AdminBookings = () => {
                         className="px-4 py-2 bg-slate-700 text-white rounded border border-slate-600"
                     >
                         <option value="">All Types</option>
-                        <option value="movie">🎬 Movies</option>
-                        <option value="train">🚂 Trains</option>
-                        <option value="bus">🚌 Buses</option>
-                        <option value="hotel">🏨 Hotels</option>
+                        <option value="movie">Movies</option>
+                        <option value="train">Trains</option>
+                        <option value="bus">Buses</option>
+                        <option value="hotel">Hotels</option>
                     </select>
 
                     <select
@@ -113,9 +113,9 @@ const AdminBookings = () => {
                         className="px-4 py-2 bg-slate-700 text-white rounded border border-slate-600"
                     >
                         <option value="">All Status</option>
-                        <option value="pending">⏳ Pending</option>
-                        <option value="confirmed">✅ Confirmed</option>
-                        <option value="cancelled">❌ Cancelled</option>
+                        <option value="pending">Pending</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="cancelled">Cancelled</option>
                     </select>
                 </div>
             </div>
@@ -123,7 +123,7 @@ const AdminBookings = () => {
             {/* Bookings Table */}
             <div className="max-w-7xl mx-auto px-6 py-12">
                 {loading ? (
-                    <p className="text-white text-center">⏳ Loading...</p>
+                    <p className="text-white text-center flex items-center justify-center gap-2"><Clock className="w-5 h-5 animate-spin" /> Loading...</p>
                 ) : bookings.length === 0 ? (
                     <p className="text-slate-300 text-center">No bookings found</p>
                 ) : (

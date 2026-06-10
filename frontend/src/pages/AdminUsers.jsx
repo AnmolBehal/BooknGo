@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Search } from 'lucide-react';
+import { ArrowLeft, Search, Clock, User, BarChart, Lock } from 'lucide-react';
 import { toast } from 'react-toastify';
 import api from '../services/api';
 
@@ -57,12 +57,12 @@ const AdminUsers = () => {
 
         try {
             await api.patch(`/admin/users/${userId}/deactivate`);
-            toast.success('✅ User deactivated');
+            toast.success('User deactivated');
             fetchUsers();
             setSelectedUser(null);
             setUserDetails(null);
         } catch (error) {
-            toast.error(`❌ ${error.response?.data?.message || 'Failed to deactivate user'}`);
+            toast.error(error.response?.data?.message || 'Failed to deactivate user');
         }
     };
 
@@ -97,7 +97,7 @@ const AdminUsers = () => {
                 {/* Users List */}
                 <div className="md:col-span-2">
                     {loading ? (
-                        <p className="text-white">⏳ Loading...</p>
+                        <p className="text-white flex items-center gap-2"><Clock className="w-5 h-5 animate-spin" /> Loading...</p>
                     ) : users.length === 0 ? (
                         <p className="text-slate-300">No users found</p>
                     ) : (
@@ -119,7 +119,7 @@ const AdminUsers = () => {
                                                 </p>
                                                 <p className="text-sm text-slate-400">{user.email}</p>
                                             </div>
-                                            <span className="text-2xl">👤</span>
+                                            <User className="w-8 h-8 text-blue-400" />
                                         </div>
                                     </div>
                                 ))}
@@ -155,7 +155,7 @@ const AdminUsers = () => {
                 <div className="bg-slate-800 rounded-lg p-6 border border-slate-700 sticky top-6 h-fit">
                     {userDetails ? (
                         <>
-                            <h3 className="text-xl font-bold text-white mb-6">📊 User Details</h3>
+                            <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2"><BarChart className="w-5 h-5" /> User Details</h3>
 
                             <div className="space-y-4">
                                 <div>
@@ -211,7 +211,7 @@ const AdminUsers = () => {
                                     onClick={() => handleDeactivateUser(userDetails.user._id)}
                                     className="w-full mt-4 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded font-semibold"
                                 >
-                                    🔒 Deactivate User
+                                    <Lock className="w-4 h-4 inline mr-2" /> Deactivate User
                                 </button>
                             </div>
                         </>

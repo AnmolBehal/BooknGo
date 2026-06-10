@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Search } from 'lucide-react';
+import { ArrowLeft, Search, Film, TrainFront, Bus, Hotel, Plane, Sparkles, Edit } from 'lucide-react';
 import api from '../services/api';
 import { toast } from 'react-toastify';
 
@@ -47,10 +47,10 @@ const AdminServices = () => {
         try {
             const endpoint = activeTab;
             await api.delete(`/admin/${endpoint}/${id}`);
-            toast.success('✅ Item deleted successfully');
+            toast.success('Item deleted successfully');
             fetchItems();
         } catch (error) {
-            toast.error(`❌ ${error.response?.data?.message || 'Failed to delete'}`);
+            toast.error(error.response?.data?.message || 'Failed to delete');
         }
     };
 
@@ -65,12 +65,12 @@ const AdminServices = () => {
         e.preventDefault();
         try {
             await api.post(`/admin/${activeTab}`, formData);
-            toast.success('✨ Item added successfully');
+            toast.success('Item added successfully');
             setIsAdding(false);
             setFormData({});
             fetchItems();
         } catch (error) {
-            toast.error(`❌ ${error.response?.data?.message || 'Failed to add item'}`);
+            toast.error(error.response?.data?.message || 'Failed to add item');
         }
     };
 
@@ -79,12 +79,12 @@ const AdminServices = () => {
         try {
             const endpoint = activeTab;
             await api.patch(`/admin/${endpoint}/${editingItem._id}`, formData);
-            toast.success('✏️ Item updated successfully');
+            toast.success('Item updated successfully');
             setEditingItem(null);
             setFormData({});
             fetchItems();
         } catch (error) {
-            toast.error(`❌ ${error.response?.data?.message || 'Failed to update item'}`);
+            toast.error(error.response?.data?.message || 'Failed to update item');
         }
     };
 
@@ -237,7 +237,12 @@ const AdminServices = () => {
                         onClick={() => { setActiveTab(tab); setEditingItem(null); }}
                         className={`px-6 py-2.5 rounded-xl font-bold transition-all whitespace-nowrap ${activeTab === tab ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/40' : 'bg-slate-700/50 text-slate-400 hover:text-white hover:bg-slate-700'}`}
                     >
-                        {tab === 'movies' ? '🎭 Shows' : tab.charAt(0).toUpperCase() + tab.slice(1)}
+                        {tab === 'movies' ? <span className="flex items-center gap-2"><Film className="w-5 h-5"/> Shows</span> : 
+                         tab === 'trains' ? <span className="flex items-center gap-2"><TrainFront className="w-5 h-5"/> Trains</span> :
+                         tab === 'buses' ? <span className="flex items-center gap-2"><Bus className="w-5 h-5"/> Buses</span> :
+                         tab === 'hotels' ? <span className="flex items-center gap-2"><Hotel className="w-5 h-5"/> Hotels</span> :
+                         tab === 'flights' ? <span className="flex items-center gap-2"><Plane className="w-5 h-5"/> Flights</span> :
+                         tab.charAt(0).toUpperCase() + tab.slice(1)}
                     </button>
                 ))}
                 <button
@@ -259,7 +264,7 @@ const AdminServices = () => {
                             ✕
                         </button>
                         <h2 className="text-3xl font-black text-white mb-8 flex items-center gap-3">
-                            {isAdding ? '✨ Create New' : '✏️ Update'} {activeTab === 'movies' ? 'Show' : activeTab.slice(0, -1)}
+                            {isAdding ? <><Sparkles className="w-8 h-8" /> Create New</> : <><Edit className="w-8 h-8" /> Update</>} {activeTab === 'movies' ? 'Show' : activeTab.slice(0, -1)}
                         </h2>
                         
                         <form onSubmit={isAdding ? handleAddSubmit : handleEditSubmit} className="space-y-6">
@@ -308,7 +313,7 @@ const AdminServices = () => {
                                         <span className={`text-[10px] px-3 py-1.5 rounded-lg mt-4 inline-block font-black tracking-[0.1em] uppercase ${
                                             item.category === 'live_show' ? 'bg-purple-500/10 text-purple-400 border border-purple-500/20' : 'bg-red-500/10 text-red-400 border border-red-500/20'
                                         }`}>
-                                            {item.category === 'live_show' ? '🎭 Live Show' : '🎬 Movie'}
+                                            {item.category === 'live_show' ? <><Sparkles className="w-3 h-3 inline mr-1" /> Live Show</> : <><Film className="w-3 h-3 inline mr-1" /> Movie</>}
                                         </span>
                                     )}
                                 </div>

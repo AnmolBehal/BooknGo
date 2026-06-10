@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Film, TrainFront, Bus, Hotel, Plane, FileText, ClipboardList, Calendar, Clock } from 'lucide-react';
 import { toast } from 'react-toastify';
 import Navbar from '../components/Navbar';
 import bookingService from '../services/bookingService';
@@ -34,10 +34,10 @@ const BookingHistory = () => {
         try {
             setCancelling(bookingId);
             await bookingService.cancelBooking(bookingId);
-            toast.success('✅ Booking cancelled!');
+            toast.success('Booking cancelled!');
             fetchBookings();
         } catch (error) {
-            toast.error(`❌ ${error.response?.data?.message || error.message}`);
+            toast.error(error.response?.data?.message || error.message);
         } finally {
             setCancelling(null);
         }
@@ -59,17 +59,17 @@ const BookingHistory = () => {
     const getTypeIcon = (type) => {
         switch (type) {
             case 'movie':
-                return '🎬';
+                return <Film className="w-8 h-8" />;
             case 'train':
-                return '🚂';
+                return <TrainFront className="w-8 h-8" />;
             case 'bus':
-                return '🚌';
+                return <Bus className="w-8 h-8" />;
             case 'hotel':
-                return '🏨';
+                return <Hotel className="w-8 h-8" />;
             case 'flight':
-                return '✈️';
+                return <Plane className="w-8 h-8" />;
             default:
-                return '📝';
+                return <FileText className="w-8 h-8" />;
         }
     };
 
@@ -79,7 +79,7 @@ const BookingHistory = () => {
                 <Navbar />
                 <div className="flex items-center justify-center h-96">
                     <div className="text-white text-center">
-                        <div className="text-4xl mb-4">⏳</div>
+                        <Clock className="w-12 h-12 mb-4 mx-auto animate-spin text-purple-500" />
                         <p>Loading bookings...</p>
                     </div>
                 </div>
@@ -101,7 +101,7 @@ const BookingHistory = () => {
                     >
                         <ArrowLeft className="w-6 h-6 group-hover:-translate-x-1 transition-transform" />
                     </button>
-                    <h1 className="text-5xl font-bold text-white mb-4">📋 My Bookings</h1>
+                    <h1 className="text-5xl font-bold text-white mb-4 flex items-center gap-4"><ClipboardList className="w-12 h-12" /> My Bookings</h1>
                     <p className="text-xl text-slate-300">Total: {bookings.length} bookings</p>
                 </div>
             </div>
@@ -126,7 +126,7 @@ const BookingHistory = () => {
                                     {/* Type & Title */}
                                     <div>
                                         <div className="flex items-center gap-2 mb-2">
-                                            <span className="text-3xl">{getTypeIcon(booking.bookingType)}</span>
+                                            <span className="text-purple-400">{getTypeIcon(booking.bookingType)}</span>
                                             <span className="capitalize font-bold text-white text-lg">
                                                 {booking.bookingType}
                                             </span>
@@ -146,7 +146,7 @@ const BookingHistory = () => {
                                         </p>
                                         {booking.travelDate && (
                                             <p className="text-slate-400 text-sm mt-1">
-                                                📅 {new Date(booking.travelDate).toLocaleDateString()}
+                                                <Calendar className="w-4 h-4 inline mr-1" /> {new Date(booking.travelDate).toLocaleDateString()}
                                             </p>
                                         )}
                                     </div>
@@ -193,7 +193,7 @@ Date: ${new Date(booking.bookingDate || booking.createdAt).toLocaleString()}
                                                 disabled={cancelling === booking._id}
                                                 className="w-full px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded font-semibold text-sm disabled:opacity-50"
                                             >
-                                                {cancelling === booking._id ? '⏳...' : 'Cancel'}
+                                                {cancelling === booking._id ? <><Clock className="w-4 h-4 inline mr-2 animate-spin" /> ...</> : 'Cancel'}
                                             </button>
                                         )}
                                     </div>

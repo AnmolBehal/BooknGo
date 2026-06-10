@@ -14,12 +14,8 @@ const adminAuth = async (req, res, next) => {
         }
 
         const user = await User.findById(req.user._id);
-        
-        // STRICTOR CHECK: Only allow nargourav54@gmail.com
-        const OWNER_EMAIL = 'nargourav54@gmail.com';
-        
-        if (!user || user.email !== OWNER_EMAIL || !['admin', 'super-admin'].includes(user.role)) {
-            return res.status(403).json({ success: false, message: 'Access Denied: Owner account required' });
+        if (!user || !['admin', 'super-admin'].includes(user.role)) {
+            return res.status(403).json({ success: false, message: 'Access Denied: Admin account required' });
         }
         
         next();

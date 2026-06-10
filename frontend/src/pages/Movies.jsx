@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useContext, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Search } from 'lucide-react';
+import { ArrowLeft, Search, Film, Sparkles, Star, CreditCard } from 'lucide-react';
 import { toast } from 'react-toastify';
 import Navbar from '../components/Navbar';
 import PaymentModal from '../components/PaymentModal';
 import { AuthContext } from '../context/AuthContext';
+import { ItineraryContext } from '../context/ItineraryContext';
 import bookingService from '../services/bookingService';
 
 const Movies = ({ category = 'movie', searchTerm = '' }) => {
@@ -14,6 +15,7 @@ const Movies = ({ category = 'movie', searchTerm = '' }) => {
   const [selectedSeats, setSelectedSeats] = useState(1);
   const [paymentBooking, setPaymentBooking] = useState(null);
   const [selectedMovie, setSelectedMovie] = useState(null);
+  const { addToItinerary } = useContext(ItineraryContext);
 
   const filteredMovies = useMemo(() => {
     if (!movies) return [];
@@ -42,7 +44,7 @@ const Movies = ({ category = 'movie', searchTerm = '' }) => {
       console.log('📦 Data received:', data);
       setMovies(Array.isArray(data) ? data : []);
     } catch (error) {
-      console.error('❌ Database Fetch Error:', error.message);
+      console.error('Database Fetch Error:', error.message);
     } finally {
       setLoading(false);
     }
@@ -67,8 +69,24 @@ const Movies = ({ category = 'movie', searchTerm = '' }) => {
       });
       setSelectedMovie(null);
     } catch (error) {
-      toast.error(`❌ Booking Failed: ${error.response?.data?.message || error.message}`);
+      toast.error(`Booking Failed: ${error.response?.data?.message || error.message}`);
     }
+  };
+
+  const handleAddToItinerary = (movie) => {
+    const item = {
+      bookingType: 'movie',
+      bookingDetails: {
+        serviceId: movie._id,
+        serviceName: movie.title || 'Untitled'
+      },
+      quantity: selectedSeats,
+      totalPrice: (movie.price || 0) * selectedSeats,
+      travelDate: new Date()
+    };
+
+    addToItinerary(item);
+    setSelectedMovie(null);
   };
 
   if (loading) {
@@ -83,22 +101,22 @@ const Movies = ({ category = 'movie', searchTerm = '' }) => {
   return (
     <div className="w-full max-w-6xl mx-auto px-4 pb-20">
       <div className="mb-8 flex justify-between items-center">
-        <h2 className="text-3xl font-black text-slate-900">
-          {category === 'movie' ? '🎬 Available Movies' : '🎭 Live Performances'}
+        <h2 className="text-3xl font-black text-slate-900 dark:text-white">
+          {category === 'movie' ? <span className="flex items-center gap-2"><Film className="w-8 h-8 text-red-500" /> Available Movies</span> : <span className="flex items-center gap-2"><Sparkles className="w-8 h-8 text-purple-500" /> Live Performances</span>}
         </h2>
-        <div className="bg-slate-100 px-4 py-2 rounded-2xl text-sm font-bold text-slate-600">
+        <div className="bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded-2xl text-sm font-bold text-slate-600 dark:text-slate-300">
           {filteredMovies.length} found
         </div>
       </div>
 
       {filteredMovies.length === 0 ? (
-        <div className="bg-white border-2 border-dashed border-slate-200 rounded-3xl p-20 text-center">
-          <div className="text-6xl mb-6">🏜️</div>
-          <h3 className="text-2xl font-bold text-slate-800 mb-2">No shows found</h3>
-          <p className="text-slate-500 mb-8">We couldn't load any data for the "{category}" category.</p>
+        <div className="bg-white dark:bg-slate-800 border-2 border-dashed border-gray-200 dark:border-white/10 rounded-3xl p-20 text-center">
+          <div className="text-6xl mb-6 flex justify-center"><Film className="w-24 h-24 text-slate-300 dark:text-slate-600" /></div>
+          <h3 className="text-2xl font-bold text-slate-800 dark:text-white mb-2">No shows found</h3>
+          <p className="text-slate-500 dark:text-slate-400 mb-8">We couldn't load any data for the "{category}" category.</p>
           <button 
             onClick={fetchMovies}
-            className="bg-slate-900 text-white px-8 py-3 rounded-2xl font-bold hover:bg-slate-800 transition"
+            className="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-8 py-3 rounded-2xl font-bold hover:bg-slate-800 dark:hover:bg-slate-200 transition"
           >
             Retry Database Connection
           </button>
@@ -109,17 +127,17 @@ const Movies = ({ category = 'movie', searchTerm = '' }) => {
             const seatsLeft = (movie.availableSeats || 100) - (movie.bookedSeats || 0);
 
             return (
-            <div key={movie._id} className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 hover:shadow-xl transition-all duration-300 group">
+            <div key={movie._id} className="bg-white dark:bg-slate-800/80 p-6 rounded-3xl shadow-sm border border-gray-100 dark:border-white/5 hover:shadow-xl transition-all duration-300 group">
               <div className="flex flex-col md:flex-row justify-between items-center gap-8">
                 <div className="flex items-center gap-6 flex-1">
-                  <div className="text-5xl bg-slate-50 w-24 h-24 flex items-center justify-center rounded-3xl border border-slate-100 group-hover:scale-105 transition-transform">
-                    {movie.category === 'live_show' ? '🎭' : '🍿'}
+                  <div className="text-5xl bg-slate-50 dark:bg-slate-900/50 w-24 h-24 flex items-center justify-center rounded-3xl border border-gray-100 dark:border-white/5 group-hover:scale-105 transition-transform">
+                    {movie.category === 'live_show' ? <Sparkles className="w-12 h-12 text-purple-500" /> : <Film className="w-12 h-12 text-red-500" />}
                   </div>
                   <div>
-                    <h3 className="text-3xl font-black text-slate-900 mb-1">{movie.title || 'Untitled'}</h3>
+                    <h3 className="text-3xl font-black text-slate-900 dark:text-white mb-1">{movie.title || 'Untitled'}</h3>
                     <div className="flex gap-2">
-                      <span className="bg-slate-100 text-slate-600 px-3 py-1 rounded-full text-xs font-bold uppercase">{movie.language || 'English'}</span>
-                      <span className="bg-yellow-50 text-yellow-700 px-3 py-1 rounded-full text-xs font-bold">⭐ {movie.rating || '8.5'}</span>
+                      <span className="bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-3 py-1 rounded-full text-xs font-bold uppercase">{movie.language || 'English'}</span>
+                      <span className="bg-yellow-50 dark:bg-yellow-500/10 text-yellow-700 dark:text-yellow-500 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1"><Star className="w-3 h-3 fill-current" /> {movie.rating || '8.5'}</span>
                     </div>
                   </div>
                 </div>
@@ -127,8 +145,8 @@ const Movies = ({ category = 'movie', searchTerm = '' }) => {
                 <div className="flex flex-col items-center md:items-end gap-2">
                   <div className="text-center md:text-right">
                     <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mb-1">Per Ticket</p>
-                    <p className="text-4xl font-black text-slate-900">₹{movie.price || 0}</p>
-                    <p className="text-xs text-green-500 font-bold mt-1 uppercase tracking-tighter">{seatsLeft} seats remaining</p>
+                    <p className="text-4xl font-black text-slate-900 dark:text-white">₹{movie.price || 0}</p>
+                    <p className="text-xs text-green-500 dark:text-green-400 font-bold mt-1 uppercase tracking-tighter">{seatsLeft} seats remaining</p>
                   </div>
                   
                   {selectedMovie === movie._id ? (
@@ -139,21 +157,29 @@ const Movies = ({ category = 'movie', searchTerm = '' }) => {
                         max={seatsLeft}
                         value={selectedSeats}
                         onChange={(e) => setSelectedSeats(parseInt(e.target.value) || 1)}
-                        className="w-full border border-slate-200 bg-slate-50 text-slate-900 px-3 py-2 rounded-xl focus:outline-none focus:border-blue-500 text-sm"
+                        className="w-full border border-gray-200 dark:border-white/10 bg-slate-50 dark:bg-slate-900/50 text-slate-900 dark:text-white px-3 py-2 rounded-xl focus:outline-none focus:border-blue-500 text-sm"
                         placeholder="Seats"
                       />
-                      <p className="text-sm text-slate-600 text-center font-semibold">
+                      <p className="text-sm text-slate-600 dark:text-slate-300 text-center font-semibold">
                         Total: ₹{(movie.price || 0) * selectedSeats}
                       </p>
-                      <button 
-                        onClick={() => handleBook(movie)}
-                        className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-xl transition-colors text-sm"
-                      >
-                        💳 Pay Now
-                      </button>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => handleAddToItinerary(movie)}
+                          className="flex-1 bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-400 hover:to-pink-500 text-white py-2 rounded text-xs sm:text-sm font-bold transition-all shadow-md hover:shadow-lg"
+                        >
+                          Add
+                        </button>
+                        <button 
+                          onClick={() => handleBook(movie)}
+                          className="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-xl transition-colors text-xs sm:text-sm"
+                        >
+                          <CreditCard className="w-4 h-4 inline mr-1" /> Pay Now
+                        </button>
+                      </div>
                       <button 
                         onClick={() => { setSelectedMovie(null); setSelectedSeats(1); }}
-                        className="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-2 rounded-xl transition-colors text-sm"
+                        className="w-full bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-semibold py-2 rounded-xl transition-colors text-sm"
                       >
                         Cancel
                       </button>
@@ -161,7 +187,7 @@ const Movies = ({ category = 'movie', searchTerm = '' }) => {
                   ) : (
                     <button 
                       onClick={() => setSelectedMovie(movie._id)}
-                      className="mt-4 bg-slate-900 text-white px-10 py-4 rounded-2xl font-black text-lg hover:bg-slate-800 shadow-xl shadow-slate-200 transition-all active:scale-95"
+                      className="mt-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-10 py-4 rounded-2xl font-black text-lg hover:bg-slate-800 dark:hover:bg-slate-200 shadow-xl shadow-gray-200 dark:shadow-none transition-all active:scale-95"
                     >
                       BOOK NOW
                     </button>
@@ -179,7 +205,7 @@ const Movies = ({ category = 'movie', searchTerm = '' }) => {
           booking={paymentBooking}
           onClose={() => setPaymentBooking(null)}
           onSuccess={() => {
-            toast.success('✅ Booking Successful!');
+            toast.success('Booking Successful!');
             fetchMovies();
             setPaymentBooking(null);
           }}
